@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado de Ciências - Padrão IFTM</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1, h2, h3 { text-align: center; color: #1a365d; }
+        .header-info {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            border-bottom: 4px solid #38a169;
+        }
+        .discipline-section {
+            margin-top: 30px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #cbd5e0;
+            color: #2f855a;
+        }
+        .question-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .text-box {
+            background-color: #fdf6e3;
+            padding: 20px;
+            border-left: 4px solid #d69e2e;
+            margin-bottom: 15px;
+            font-family: Georgia, serif;
+            white-space: pre-wrap;
+        }
+        .options { list-style-type: none; padding: 0; }
+        .options li {
+            margin: 8px 0;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .options li:hover { background: #edf2f7; }
+        .options label {
+            display: block;
+            padding: 12px;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .options input[type="radio"] { margin-right: 12px; transform: scale(1.2); }
+        button {
+            display: block; width: 100%; padding: 15px;
+            background-color: #38a169; color: white;
+            border: none; border-radius: 8px;
+            font-size: 1.2em; font-weight: bold;
+            cursor: pointer; transition: background 0.3s; margin-top: 30px;
+        }
+        button:hover { background-color: #2f855a; }
+        #result-container {
+            display: none; background-color: #fff; border-radius: 8px;
+            padding: 30px; margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 6px solid #38a169;
+            text-align: center;
+        }
+        .result-item.total {
+            font-size: 1.4em; font-weight: bold; background-color: #f0fff4;
+            padding: 20px; border-radius: 8px; margin: 20px 0;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid #c6f6d5;
+        }
+        .result-message {
+            font-size: 1.1em;
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-info">
+        <h1>Simulado de Ciências - Padrão IFTM</h1>
+        <p>Esta prova contém 10 questões de Ciências (Biologia, Física e Química). Ao finalizar, será exibido apenas o seu aproveitamento geral.</p>
+    </div>
+    
+    <form id="quizForm">
+        <div id="quizContainer"></div>
+        <button type="button" onclick="calculateResults()">Finalizar e Ver Aproveitamento</button>
+    </form>
+
+    <div id="result-container">
+        <h2>Seu Desempenho Geral</h2>
+        <div id="resultsList"></div>
+        <button onclick="location.reload()">Refazer Simulado</button>
+    </div>
+
+    <script>
+        const questionsData = [
+            {
+                text: "As células eucariontes possuem diversas organelas com funções específicas. Qual organela é a principal responsável pela respiração celular e pela produção de energia (ATP) para a célula?",
+                options: [
+                    { text: "Mitocôndria.", isCorrect: true },
+                    { text: "Ribossomo.", isCorrect: false },
+                    { text: "Lisossomo.", isCorrect: false },
+                    { text: "Complexo Golgiense.", isCorrect: false }
+                ]
+            },
+            {
+                text: "Um automóvel percorre uma estrada reta de 180 km entre duas cidades em exatamente 2 horas, sem paradas. Qual foi a velocidade média desse automóvel durante o trajeto?",
+                options: [
+                    { text: "90 km/h", isCorrect: true },
+                    { text: "60 km/h", isCorrect: false },
+                    { text: "120 km/h", isCorrect: false },
+                    { text: "360 km/h", isCorrect: false }
+                ]
+            },
+            {
+                text: "As bolinhas de naftalina, muito usadas em guarda-roupas para espantar traças, diminuem de tamanho com o passar do tempo sem deixar líquido no local. Essa passagem direta do estado sólido para o estado gasoso é chamada de:",
+                options: [
+                    { text: "Sublimação.", isCorrect: true },
+                    { text: "Fusão.", isCorrect: false },
+                    { text: "Condensação.", isCorrect: false },
+                    { text: "Solidificação.", isCorrect: false }
+                ]
+            },
+            {
+                text: "Em uma cadeia alimentar, qual é o papel desempenhado por fungos e bactérias que transformam a matéria orgânica de seres mortos em sais minerais, devolvendo nutrientes ao solo?",
+                options: [
+                    { text: "Decompositores.", isCorrect: true },
+                    { text: "Produtores.", isCorrect: false },
+                    { text: "Consumidores primários.", isCorrect: false },
+                    { text: "Consumidores terciários.", isCorrect: false }
+                ]
+            },
+            {
+                text: "Quando um ônibus em movimento freia bruscamente, os passageiros tendem a ser projetados para a frente. Esse fenômeno físico é explicado pela Primeira Lei de Newton, conhecida como:",
+                options: [
+                    { text: "Lei da Inércia.", isCorrect: true },
+                    { text: "Lei da Ação e Reação.", isCorrect: false },
+                    { text: "Lei da Gravitação Universal.", isCorrect: false },
+                    { text: "Princípio da Conservação de Massa.", isCorrect: false }
+                ]
+            },
+            {
+                text: "No sistema respiratório humano, a hematose é o processo de troca gasosa em que o oxigênio passa para o sangue e o gás carbônico é eliminado. Em qual estrutura dos pulmões ocorre esse processo?",
+                options: [
+                    { text: "Alvéolos pulmonares.", isCorrect: true },
+                    { text: "Traqueia.", isCorrect: false },
+                    { text: "Laringe.", isCorrect: false },
+                    { text: "Diafragma.", isCorrect: false }
+                ]
+            },
+            {
+                text: "Na Tabela Periódica, os elementos químicos são organizados em ordem crescente de número atômico (Z). O número atômico de um elemento corresponde à quantidade de:",
+                options: [
+                    { text: "Prótons presentes no núcleo do átomo.", isCorrect: true },
+                    { text: "Nêutrons presentes na eletrosfera.", isCorrect: false },
+                    { text: "Elétrons somados aos nêutrons.", isCorrect: false },
+                    { text: "Camadas eletrônicas ao redor do núcleo.", isCorrect: false }
+                ]
+            },
+            {
+                text: "Em filmes de ficção científica, é comum ouvir explosões de naves no espaço sideral. No entanto, na realidade, isso não ocorreria porque o som é uma onda mecânica e:",
+                options: [
+                    { text: "Não se propaga no vácuo, pois precisa de um meio material.", isCorrect: true },
+                    { text: "Viaja mais rápido que a luz e se perde no espaço.", isCorrect: false },
+                    { text: "É absorvido completamente pela gravidade dos planetas.", isCorrect: false },
+                    { text: "Só consegue se propagar em meios líquidos.", isCorrect: false }
+                ]
+            },
+            {
+                text: "Um estudante misturou água e areia em um copo, formando uma mistura heterogênea. Qual método simples de separação de misturas é o mais adequado para separar a areia da água em um laboratório escolar?",
+                options: [
+                    { text: "Filtração.", isCorrect: true },
+                    { text: "Destilação fracionada.", isCorrect: false },
+                    { text: "Separação magnética.", isCorrect: false },
+                    { text: "Peneiração a seco.", isCorrect: false }
+                ]
+            },
+            {
+                text: "Na genética, as características observáveis de um indivíduo — como a cor dos olhos, o tipo de cabelo ou a altura — resultantes da interação entre seus genes e o ambiente são chamadas de:",
+                options: [
+                    { text: "Fenótipo.", isCorrect: true },
+                    { text: "Genótipo.", isCorrect: false },
+                    { text: "Cromossomo.", isCorrect: false },
+                    { text: "Alelo recessivo.", isCorrect: false }
+                ]
+            }
+        ];
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        let orderedQuestions = [];
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = "";
+            orderedQuestions = shuffleArray([...questionsData]);
+
+            let sectionTitle = document.createElement('h2');
+            sectionTitle.className = 'discipline-section';
+            sectionTitle.innerText = 'Ciências';
+            container.appendChild(sectionTitle);
+
+            orderedQuestions.forEach((q, index) => {
+                let qNumber = index + 1;
+                q.displayNumber = qNumber;
+                let shuffledOptions = shuffleArray([...q.options]);
+
+                let qDiv = document.createElement('div');
+                qDiv.className = 'question-card';
+
+                let questionHTML = `
+                    <h3>Questão ${qNumber}</h3>
+                    <p>${q.text}</p>
+                    <ul class="options">
+                `;
+
+                shuffledOptions.forEach(opt => {
+                    questionHTML += `
+                        <li>
+                            <label>
+                                <input type="radio" name="q${qNumber}" value="${opt.isCorrect}" required>
+                                ${opt.text}
+                            </label>
+                        </li>
+                    `;
+                });
+
+                questionHTML += `</ul>`;
+                qDiv.innerHTML = questionHTML;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function calculateResults() {
+            const form = document.getElementById('quizForm');
+            const formData = new FormData(form);
+
+            let answersCount = 0;
+            for (let key of formData.keys()) answersCount++;
+
+            if (answersCount < orderedQuestions.length) {
+                alert("Por favor, responda a todas as 10 questões antes de finalizar o simulado.");
+                return;
+            }
+
+            let totalCorrect = 0;
+            let totalQuestions = orderedQuestions.length;
+
+            orderedQuestions.forEach(q => {
+                let answerStr = formData.get(`q${q.displayNumber}`);
+                if (answerStr === "true") {
+                    totalCorrect += 1;
+                }
+            });
+
+            let percentage = Math.round((totalCorrect / totalQuestions) * 100);
+            let color = percentage >= 60 ? '#2f855a' : (percentage >= 40 ? '#d69e2e' : '#e53e3e');
+
+            form.style.display = 'none';
+            document.querySelector('.header-info').style.display = 'none';
+
+            const resultContainer = document.getElementById('result-container');
+            const resultsList = document.getElementById('resultsList');
+
+            resultsList.innerHTML = `
+                <div class="result-item total">
+                    <span>Aproveitamento Geral:</span>
+                    <span style="color: ${color};">${totalCorrect} de ${totalQuestions} (${percentage}%)</span>
+                </div>
+                <p class="result-message">Simulado finalizado com sucesso.</p>
+            `;
+
+            resultContainer.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderQuiz);
+        } else {
+            renderQuiz();
+        }
+    </script>
+</body>
+</html>
